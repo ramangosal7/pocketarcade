@@ -8,6 +8,19 @@ external game libraries, no internet permission.**
 > Everything runs on-device. No accounts, no ads, no tracking. Perfect for
 > passing one phone around at home.
 
+## ⬇️ Download & install
+
+**[📦 Pocket Arcade v1.0.0](https://github.com/ramangosal7/pocketarcade/releases/tag/v1.0.0)** —
+download `PocketArcade.apk`, copy it to your phone, tap it, and allow
+"install from unknown sources" when asked.
+
+- All releases: [releases page](https://github.com/ramangosal7/pocketarcade/releases)
+- Bleeding-edge build from `main`: [latest pre-release](https://github.com/ramangosal7/pocketarcade/releases/tag/latest)
+- Found a bug or have an idea? [Open an issue](https://github.com/ramangosal7/pocketarcade/issues)
+
+> Every release is built automatically by GitHub Actions and signed with the
+> project keystore, so update installs cleanly over the previous version.
+
 ## Screenshots
 
 | Main menu | Ludo |
