@@ -116,6 +116,24 @@ build.sh                # aapt2 + javac + d8 + apksigner pipeline
 - More classic games (Carrom board, memory match…)
 - Online play is deliberately **out of scope** — this stays offline.
 
+## Dependencies
+
+**Runtime: none.** This app uses only the bare Android framework
+(`Activity`, `Canvas`, `SoundPool`) — no AndroidX, no game engines, no
+third-party libraries. That's why the APK is ~217 KB.
+
+Build-time toolchain (all standard, nothing vendored):
+
+| Tool | Used for | Version |
+|---|---|---|
+| JDK 17+ | `javac` compilation | any 17+ |
+| Android SDK build-tools | `aapt2`, `d8`, `zipalign`, `apksigner` | 36.0.0 (auto-detected) |
+| Android SDK platform | compile classpath | android-34+ (auto-detected) |
+| Python 3 (stdlib only) | icon + sound synthesis in `tools/` | any recent |
+
+No `package.json`, no `build.gradle`, no lockfiles — `build.sh` is the
+entire build system.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Free to use, modify, and distribute.
