@@ -1,0 +1,15 @@
+# Build output
+build/
+
+# Local signing key (never commit)
+tools/debug.keystore
+
+# OS / editor noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
