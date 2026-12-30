@@ -4,8 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
-BUILD_TOOLS="$SDK/build-tools/36.0.0"
-PLATFORM="$SDK/platforms/android-34/android.jar"
+# Auto-detect newest build-tools / platform so the same script works on
+# local machines and GitHub Actions runners alike.
+BUILD_TOOLS="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
+PLATFORM="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar"
 AAPT2="$BUILD_TOOLS/aapt2"
 D8="$BUILD_TOOLS/d8"
 APKSIGNER="$BUILD_TOOLS/apksigner"
