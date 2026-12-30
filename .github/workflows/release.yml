@@ -33,7 +33,14 @@ jobs:
           echo "$KS_B64" | base64 -d > tools/debug.keystore
 
       - name: Build APK
-        run: ./build.sh
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            V="${GITHUB_REF#refs/tags/v}"
+            sed -i "s/android:versionName=\"[^\"]*\"/android:versionName=\"$V\"/" \
+              app/src/main/AndroidManifest.xml
+            echo "Stamped versionName=$V from tag"
+          fi
+          ./build.sh
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
