@@ -423,14 +423,25 @@ public class LudoView extends View {
         if (e.getAction() != MotionEvent.ACTION_UP) return true;
         if (animPts != null) return true; // ignore taps while animating
         float tx = e.getX(), ty = e.getY();
-        int best = -1;
-        float bestD = cell * 0.9f;
+        // Collect every token within tap radius; prefer the current player's
+        // movable tokens so an opponent (or own) token stacked under/over
+        // them never swallows the tap (e.g. opponent on a safe cell).
+        int movable = -1, anyCurrent = -1, other = -1;
+        float dMovable = Float.MAX_VALUE, dAny = Float.MAX_VALUE,
+                dOther = Float.MAX_VALUE;
         for (int i = 0; i < tokenRects.size(); i++) {
             RectF r = tokenRects.get(i);
             float cx = r.left + r.width() / 2f, cy = r.top + r.height() / 2f;
             float d = (float) Math.hypot(tx - cx, ty - cy);
-            if (d < bestD) { bestD = d; best = i; }
+            if (d >= cell * 0.9f) continue;
+            int owner = tokenOwners.get(i)[0], token = tokenOwners.get(i)[1];
+            if (owner == game.getCurrent()) {
+                if (game.movableTokens().contains(token)) {
+                    if (d < dMovable) { dMovable = d; movable = i; }
+                } else if (d < dAny) { dAny = d; anyCurrent = i; }
+            } else if (d < dOther) { dOther = d; other = i; }
         }
+        int best = movable >= 0 ? movable : (anyCurrent >= 0 ? anyCurrent : other);
         if (best >= 0) {
             int[] owner = tokenOwners.get(best);
             if (owner[0] == game.getCurrent() && listener != null) {
