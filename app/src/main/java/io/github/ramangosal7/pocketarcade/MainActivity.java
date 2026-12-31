@@ -733,16 +733,25 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
     private void updateUI() {
         if (snakeMode) {
             refreshSnakeChips();
+            tintToPlayer(snakeGame.getCurrent());
             rollButton.setEnabled(!snakeGame.isFinished()
                     && !pendingSnakePass && !snakeView.isAnimating());
             rollButton.setAlpha(rollButton.isEnabled() ? 1f : 0.5f);
             snakeView.invalidate();
         } else {
             refreshLudoChips();
+            tintToPlayer(game.getCurrent());
             rollButton.setEnabled(!game.isFinished() && !pendingPass
                     && !awaitingMove && !board.isAnimating());
             rollButton.setAlpha(rollButton.isEnabled() ? 1f : 0.5f);
             board.invalidate();
         }
+    }
+
+    /** Paint dice + ROLL button in the current player's colors. */
+    private void tintToPlayer(int playerSlot) {
+        int col = colors[playerSlot];
+        diceView.setPlayerColor(COLOR_MAIN[col], COLOR_DARK[col]);
+        rollButton.setBackground(pill(COLOR_MAIN[col], COLOR_DARK[col], 20));
     }
 }

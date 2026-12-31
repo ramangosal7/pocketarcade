@@ -15,8 +15,18 @@ public class DiceView extends View {
     private int value = 0; // 0 = blank face before first roll
     private int target = 6;
     private long animUntil = 0;
+    private int playerMain = 0xFF26A69A; // teal defaults
+    private int playerDark = 0xFF00695C;
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /** Tint border (main) and pips (dark) to the current player. */
+    public void setPlayerColor(int main, int dark) {
+        if (playerMain == main && playerDark == dark) return;
+        playerMain = main;
+        playerDark = dark;
+        invalidate();
+    }
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -58,14 +68,14 @@ public class DiceView extends View {
         paint.setColor(Color.WHITE);
         c.drawRoundRect(new RectF(x, y, x + side, y + side), r, r, paint);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(side * 0.03f);
-        paint.setColor(0xFF9E9E9E);
+        paint.setStrokeWidth(side * 0.06f);
+        paint.setColor(playerMain);
         c.drawRoundRect(new RectF(x, y, x + side, y + side), r, r, paint);
         paint.setStyle(Paint.Style.FILL);
 
         // pips
         if (value > 0) {
-            paint.setColor(0xFF212121);
+            paint.setColor(playerDark);
             float pr = side * 0.09f;
             float l = x + side * 0.28f, m = x + side * 0.5f, rt = x + side * 0.72f;
             float t = y + side * 0.28f, b = y + side * 0.72f, mm = y + side * 0.5f;

@@ -209,11 +209,13 @@ public class Game {
             winner = current;
         }
 
-        // Turn bookkeeping: extra turn on a 6 OR when a token reaches the
-        // center (home); three sixes in a row forfeit. A 6 that also sends
-        // a token home still earns only one extra roll.
+        // Turn bookkeeping: extra turn on a 6, when a token reaches the
+        // center (home), OR when an opponent token is captured (Ludo King
+        // rule); three sixes in a row forfeit. Stacking triggers still
+        // earn only one extra roll.
+        boolean captured = !lastCaptures.isEmpty();
         boolean extraTurn = !finished && consecutiveSixes < 3
-                && (dice == 6 || nr == HOME);
+                && (dice == 6 || nr == HOME || captured);
         if (!extraTurn) {
             nextPlayer();
             consecutiveSixes = 0;

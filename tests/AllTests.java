@@ -104,6 +104,16 @@ public class AllTests {
         check(t2 && t3 && g.lastCaptures.size() == 2,
                 "L4d both stacked tokens captured, indices recorded");
 
+        // L13: capturing an opponent grants a bonus roll (Ludo King rule)
+        g = new Game(new int[]{0, 2});
+        positions(g)[0][0] = 19;
+        positions(g)[1][0] = 46; // lands on abs idx 20 (non-safe)
+        setInt(g, "dice", 1);
+        g.move(0);
+        check(positions(g)[0][0] == 20 && positions(g)[1][0] == Game.IN_YARD
+                        && g.getCurrent() == 0,
+                "L13 capture grants bonus roll");
+
         // L5: no capture on a safe (star) cell — track idx 8
         g = new Game(new int[]{0, 2});
         positions(g)[1][0] = (8 - 26 + 52) % 52; // rel 34 -> idx 8 (safe)
