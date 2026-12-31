@@ -10,8 +10,11 @@ external game libraries, no internet permission.**
 
 ## ⬇️ Download & install
 
-**[📦 Pocket Arcade v1.0.0](https://github.com/ramangosal7/pocketarcade/releases/tag/v1.0.0)** —
-download `PocketArcade.apk`, copy it to your phone, tap it, and allow
+[![Latest release](https://img.shields.io/github/v/release/ramangosal7/pocketarcade?style=for-the-badge&label=download&color=26A69A)](https://github.com/ramangosal7/pocketarcade/releases/latest)
+
+**[📦 Get the latest version](https://github.com/ramangosal7/pocketarcade/releases/latest)** —
+this link always points at the newest tagged release, so it never goes stale.
+Download `PocketArcade.apk`, copy it to your phone, tap it, and allow
 "install from unknown sources" when asked.
 
 - All releases: [releases page](https://github.com/ramangosal7/pocketarcade/releases)
