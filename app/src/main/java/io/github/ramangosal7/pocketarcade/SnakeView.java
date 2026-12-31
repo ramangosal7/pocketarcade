@@ -20,10 +20,10 @@ import java.util.List;
 public class SnakeView extends View {
 
     private static final int[] COLOR_MAIN = {
-        0xFFE53935, 0xFF43A047, 0xFFFDD835, 0xFF1E88E5
+        0xFF1E88E5, 0xFFE53935, 0xFF43A047, 0xFFFDD835
     };
     private static final int[] COLOR_DARK = {
-        0xFFC62828, 0xFF2E7D32, 0xFFF9A825, 0xFF1565C0
+        0xFF1565C0, 0xFFC62828, 0xFF2E7D32, 0xFFF9A825
     };
 
     private final SnakeGame game;

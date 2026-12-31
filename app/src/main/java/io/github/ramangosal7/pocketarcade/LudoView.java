@@ -22,13 +22,13 @@ public class LudoView extends View {
     }
 
     private static final int[] COLOR_MAIN = {
+        0xFF1E88E5, // blue
         0xFFE53935, // red
         0xFF43A047, // green
-        0xFFFDD835, // yellow
-        0xFF1E88E5  // blue
+        0xFFFDD835  // yellow
     };
     private static final int[] COLOR_DARK = {
-        0xFFB71C1C, 0xFF1B5E20, 0xFFF9A825, 0xFF0D47A1
+        0xFF0D47A1, 0xFFB71C1C, 0xFF1B5E20, 0xFFF9A825
     };
 
     private final Game game;
