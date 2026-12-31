@@ -213,9 +213,13 @@ public class Game {
         // a token home still earns only one extra roll.
         boolean extraTurn = !finished && consecutiveSixes < 3
                 && (dice == 6 || nr == HOME);
-        if (!extraTurn) nextPlayer();
+        if (!extraTurn) {
+            nextPlayer();
+            consecutiveSixes = 0;
+        }
+        // Note: on an extra turn after a 6 the counter must SURVIVE, or the
+        // three-6s forfeit (checked in MainActivity.onLudoRoll) never fires.
         dice = -1;
-        consecutiveSixes = 0;
         return true;
     }
 
