@@ -208,8 +208,11 @@ public class Game {
             winner = current;
         }
 
-        // Turn bookkeeping: extra turn on 6, three sixes forfeit.
-        boolean extraTurn = (dice == 6) && consecutiveSixes < 3 && !finished;
+        // Turn bookkeeping: extra turn on a 6 OR when a token reaches the
+        // center (home); three sixes in a row forfeit. A 6 that also sends
+        // a token home still earns only one extra roll.
+        boolean extraTurn = !finished && consecutiveSixes < 3
+                && (dice == 6 || nr == HOME);
         if (!extraTurn) nextPlayer();
         dice = -1;
         consecutiveSixes = 0;
