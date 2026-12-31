@@ -23,6 +23,8 @@ Download `PocketArcade.apk`, copy it to your phone, tap it, and allow
 
 > Every release is built automatically by GitHub Actions and signed with the
 > project keystore, so update installs cleanly over the previous version.
+> Builds are gated by the [engine test suite](tests/) — 31 rule checks plus
+> hundreds of simulated games must pass before any APK is built or released.
 
 ## Screenshots
 
