@@ -43,6 +43,10 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
     private LinearLayout root;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean pendingPass = false;
+    // ROLL stays disabled after a roll until the player acts (moves a token),
+    // except when there is no possible move (then the turn auto-passes).
+    private boolean awaitingMove = false;    // ludo: rolled, waiting for a tap
+    private boolean pendingSnakePass = false; // snake: overshoot, auto-passing
 
     // navigation state
     private static final int SCR_MENU = 0, SCR_PLAYERS = 1, SCR_STYLE = 2,
@@ -203,6 +207,8 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
 
     private void prepScreen(int bgTop, int bgBottom) {
         pendingPass = false;
+        awaitingMove = false;
+        pendingSnakePass = false;
         if (root == null) {
             root = new LinearLayout(this);
         }
@@ -439,10 +445,13 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
             fadeStatus(COLOR_NAME[colors[game.getCurrent()]]
                     + " rolled " + d + " — auto moving…");
             final int token = movable.get(0);
+            awaitingMove = true;
             rollButton.setEnabled(false);
             handler.postDelayed(() -> doLudoMove(token), 450);
             return;
         }
+        awaitingMove = true;
+        rollButton.setEnabled(false);
         fadeStatus(COLOR_NAME[colors[game.getCurrent()]]
                 + " rolled " + d + " — tap a highlighted token.");
         updateUI();
@@ -459,6 +468,7 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
         int cur = game.getCurrent();
         int from = game.positionsOf(cur)[token];
         if (!game.move(token)) return;
+        awaitingMove = false;
         int to = game.positionsOf(cur)[token];
         final List<int[]> captures = new java.util.ArrayList<>(game.lastCaptures);
         board.animateMove(cur, token, from, to, () -> {
@@ -519,8 +529,13 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
         if (t < 0) {
             fadeStatus(COLOR_NAME[colors[cur]] + " rolled " + d
                     + " — overshoot, stays put.");
+            pendingSnakePass = true;
+            rollButton.setEnabled(false);
             snakeGame.move();
-            handler.postDelayed(this::updateUI, 700);
+            handler.postDelayed(() -> {
+                pendingSnakePass = false;
+                updateUI();
+            }, 700);
             return;
         }
         snakeGame.move();
@@ -711,13 +726,13 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
         if (snakeMode) {
             refreshSnakeChips();
             rollButton.setEnabled(!snakeGame.isFinished()
-                    && !snakeView.isAnimating());
+                    && !pendingSnakePass && !snakeView.isAnimating());
             rollButton.setAlpha(rollButton.isEnabled() ? 1f : 0.5f);
             snakeView.invalidate();
         } else {
             refreshLudoChips();
             rollButton.setEnabled(!game.isFinished() && !pendingPass
-                    && !board.isAnimating());
+                    && !awaitingMove && !board.isAnimating());
             rollButton.setAlpha(rollButton.isEnabled() ? 1f : 0.5f);
             board.invalidate();
         }
