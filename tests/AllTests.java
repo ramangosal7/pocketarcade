@@ -85,6 +85,24 @@ public class AllTests {
         g.move(0);
         check(positions(g)[1][0] == Game.IN_YARD, "L4a opponent sent to yard");
         check(g.lastCaptures.size() == 1, "L4b capture recorded");
+        check(g.lastCaptures.get(0).length == 4
+                        && g.lastCaptures.get(0)[3] == 0,
+                "L4c capture records the captured token index");
+
+        // L4d: the right token index is recorded when several are stacked
+        g = new Game(new int[]{0, 2});
+        positions(g)[1][2] = 31; // opponent TOKEN 2 on unsafe track idx 5
+        positions(g)[1][3] = 31; // and token 3 too (stacked)
+        positions(g)[0][0] = 1;
+        setInt(g, "dice", 4);
+        g.move(0);
+        boolean t2 = false, t3 = false;
+        for (int[] cap : g.lastCaptures) {
+            if (cap[3] == 2) t2 = true;
+            if (cap[3] == 3) t3 = true;
+        }
+        check(t2 && t3 && g.lastCaptures.size() == 2,
+                "L4d both stacked tokens captured, indices recorded");
 
         // L5: no capture on a safe (star) cell — track idx 8
         g = new Game(new int[]{0, 2});

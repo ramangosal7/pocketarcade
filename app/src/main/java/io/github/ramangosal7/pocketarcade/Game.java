@@ -68,7 +68,7 @@ public class Game {
     private boolean finished = false;
     private int winner = -1;
     private int lastFrom = IN_YARD;    // relative pos before last move
-    // cells captured on the last move: {col, row, color}
+    // cells captured on the last move: {col, row, color, token index}
     public final List<int[]> lastCaptures = new ArrayList<>();
 
     /** players: color indices (0=red,1=green,2=yellow,3=blue) in play order. */
@@ -191,8 +191,9 @@ public class Game {
                                 && (startIdx[p] + pr) % 52 == landed) {
                             positions[p][t] = IN_YARD; // send home to yard
                             int[] cell = TRACK[landed];
+                            // {col, row, color, captured token index}
                             lastCaptures.add(new int[]{cell[0], cell[1],
-                                    playerColor(p)});
+                                    playerColor(p), t});
                         }
                     }
                 }

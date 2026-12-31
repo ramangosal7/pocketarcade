@@ -54,14 +54,31 @@ public class LudoView extends View {
     // --- capture pop effects: {x, y, startMs, color} ---
     private final List<Object[]> effects = new ArrayList<>();
 
-    public void addCaptureEffect(int col, int row, int color) {
-        effects.add(new Object[]{gx(col) + cell / 2f, gy(row) + cell / 2f,
+    // --- captured-token return animations:
+    //     {slot, token, fromX, fromY, startMs, color} ---
+    private final List<Object[]> returns = new ArrayList<>();
+    private static final long RETURN_MS = 650L;
+
+    /** Ring pop at (col,row) plus an animation of the captured token flying
+     *  back to its yard spot, with the capture sound. */
+    public void animateCaptureReturn(int slot, int token, int col, int row,
+                                     int color) {
+        float fx = gx(col) + cell / 2f, fy = gy(row) + cell / 2f;
+        returns.add(new Object[]{slot, token, fx, fy,
                 System.currentTimeMillis(), color});
+        effects.add(new Object[]{fx, fy, System.currentTimeMillis(), color});
         SoundManager.of(getContext()).capture();
         postInvalidateOnAnimation();
     }
 
     public boolean isAnimating() { return animPts != null; }
+
+    /** Is this token mid-flight back to its yard after a capture? */
+    private boolean inReturn(int slot, int token) {
+        for (Object[] r : returns)
+            if ((int) r[0] == slot && (int) r[1] == token) return true;
+        return false;
+    }
 
     /** Animate a token walking from `fromRel` to `toRel`; runs `done` at end. */
     public void animateMove(int slot, int token, int fromRel, int toRel, Runnable done) {
@@ -312,33 +329,97 @@ public class LudoView extends View {
         paint.setStyle(Paint.Style.FILL);
         List<Integer> movable = game.movableTokens();
         boolean anim = animPts != null;
-        for (int slot = 0; slot < colors.length; slot++) {
+        int n = colors.length;
+        int total = n * Game.TOKENS;
+        float[][] base = new float[total][2];
+        String[] key = new String[total];
+        boolean[] skip = new boolean[total];
+        for (int slot = 0; slot < n; slot++) {
             int col = colors[slot];
             for (int t = 0; t < Game.TOKENS; t++) {
-                if (anim && slot == animSlot && t == animToken) continue; // drawn by anim
-                int[] cellPos = game.cellOf(slot, t);
-                float cx, cy;
-                if (cellPos == null) {
+                int idx = slot * Game.TOKENS + t;
+                skip[idx] = anim ? (slot == animSlot && t == animToken)
+                        : inReturn(slot, t);
+                int[] cp = game.cellOf(slot, t);
+                if (cp == null) {
                     int[] ys = Game.YARD_SPOTS[col][t];
-                    cx = gx(ys[0]) + cell / 2f;
-                    cy = gy(ys[1]) + cell / 2f;
+                    base[idx][0] = gx(ys[0]) + cell / 2f;
+                    base[idx][1] = gy(ys[1]) + cell / 2f;
+                    key[idx] = "y" + col + "_" + t; // yard spots never stack
                 } else {
-                    cx = gx(cellPos[0]) + cell / 2f;
-                    cy = gy(cellPos[1]) + cell / 2f;
+                    base[idx][0] = gx(cp[0]) + cell / 2f;
+                    base[idx][1] = gy(cp[1]) + cell / 2f;
+                    key[idx] = cp[0] + "," + cp[1];
                 }
-                boolean canMove = !anim && slot == game.getCurrent() && movable.contains(t);
-                drawToken(c, cx, cy, col, canMove);
-                tokenRects.add(new RectF(cx - cell * 0.5f, cy - cell * 0.5f,
-                        cx + cell * 0.5f, cy + cell * 0.5f));
+            }
+        }
+        // Fan out stacks: every token on a shared square gets its own spot
+        // so they are all visible and separately tappable.
+        java.util.HashMap<String, Integer> counts = new java.util.HashMap<>();
+        java.util.HashMap<String, Integer> cursors = new java.util.HashMap<>();
+        int[] grpIdx = new int[total];
+        for (int idx = 0; idx < total; idx++) {
+            if (skip[idx]) continue;
+            counts.merge(key[idx], 1, Integer::sum);
+            grpIdx[idx] = cursors.merge(key[idx], 1, Integer::sum) - 1;
+        }
+        for (int slot = 0; slot < n; slot++) {
+            int col = colors[slot];
+            for (int t = 0; t < Game.TOKENS; t++) {
+                int idx = slot * Game.TOKENS + t;
+                if (skip[idx]) continue;
+                int k = counts.get(key[idx]);
+                float dx = 0, dy = 0;
+                if (k == 2) {
+                    dx = (grpIdx[idx] == 0 ? -1f : 1f) * cell * 0.17f;
+                } else if (k == 3) {
+                    float[][] p3 = {{-0.17f, -0.13f}, {0.17f, -0.13f},
+                            {0f, 0.17f}};
+                    dx = p3[grpIdx[idx]][0] * cell;
+                    dy = p3[grpIdx[idx]][1] * cell;
+                } else if (k >= 4) {
+                    dx = (grpIdx[idx] % 2 == 0 ? -1f : 1f) * cell * 0.17f;
+                    dy = (grpIdx[idx] < 2 ? -1f : 1f) * cell * 0.17f;
+                }
+                boolean canMove = !anim && slot == game.getCurrent()
+                        && movable.contains(t);
+                float scale = k > 1 ? 0.78f : 1f;
+                float cx = base[idx][0] + dx, cy = base[idx][1] + dy;
+                drawToken(c, cx, cy, col, canMove, scale);
+                float rr = cell * 0.42f * scale;
+                tokenRects.add(new RectF(cx - rr, cy - rr, cx + rr, cy + rr));
                 tokenOwners.add(new int[]{slot, t});
             }
         }
         if (anim) drawAnimToken(c);
+        drawReturns(c);
+    }
+
+    /** Captured tokens flying back to their yard, with a little arc. */
+    private void drawReturns(Canvas c) {
+        if (returns.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        for (Object[] r : returns) {
+            int token = (int) r[1];
+            float fx = (float) r[2], fy = (float) r[3];
+            int col = (int) r[5];
+            float t = Math.min(1f, (now - (long) r[4]) / (float) RETURN_MS);
+            int[] ys = Game.YARD_SPOTS[col][token];
+            float tx = gx(ys[0]) + cell / 2f, ty = gy(ys[1]) + cell / 2f;
+            float e = t * t; // accelerates as it flies home
+            float x = fx + (tx - fx) * e;
+            float y = fy + (ty - fy) * e
+                    - (float) Math.sin(t * Math.PI) * cell * 0.45f;
+            drawToken(c, x, y, col, false, 0.85f);
+        }
+        returns.removeIf(r -> now - (long) r[4] >= RETURN_MS);
+        if (!returns.isEmpty()) postInvalidateOnAnimation();
     }
 
     /** Ludo King–style pawn token: shadow, base, stem, collar, head. */
-    private void drawToken(Canvas c, float cx, float cy, int col, boolean highlight) {
-        float r = cell * 0.42f;
+    private void drawToken(Canvas c, float cx, float cy, int col,
+                           boolean highlight, float scale) {
+        float r = cell * 0.42f * scale;
         if (highlight) {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(0x33000000);
@@ -390,25 +471,22 @@ public class LudoView extends View {
     private void drawAnimToken(Canvas c) {
         long el = System.currentTimeMillis() - animStartMs;
         float t = Math.min(1f, el / (float) animDurMs);
-        // ease in-out
-        float e = t < 0.5f ? 2 * t * t : 1 - (2 - 2 * t) * (2 - 2 * t) / 2f;
-        float f = e * (animPts.size() - 1);
+        float f = t * (animPts.size() - 1);
         int i = (int) Math.floor(f);
+        if (i >= animPts.size() - 1) i = animPts.size() - 2;
+        if (i < 0) i = 0;
+        float frac = f - i;
         if (i != lastStep) {
             lastStep = i;
             SoundManager.of(getContext()).move();
         }
-        if (i >= animPts.size() - 1) {
-            float[] last = animPts.get(animPts.size() - 1);
-            drawToken(c, last[0], last[1], colors[animSlot], false);
-        } else {
-            float[] a = animPts.get(i), b = animPts.get(i + 1);
-            float frac = f - i;
-            drawToken(c, a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac,
-                    colors[animSlot], false);
-        }
+        // Per-step easing: the pawn visibly hops square by square instead
+        // of gliding over the whole path.
+        float[] a = animPts.get(i), b = animPts.get(i + 1);
+        float e = frac * frac * (3 - 2 * frac); // smoothstep per segment
+        drawToken(c, a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e,
+                colors[animSlot], false, 1f);
         if (t >= 1f) {
-            List<float[]> donePts = animPts;
             Runnable done = animDone;
             animPts = null;
             animDone = null;

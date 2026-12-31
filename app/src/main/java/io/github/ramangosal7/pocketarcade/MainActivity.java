@@ -62,6 +62,7 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
         showMenu();
     }
 
+
     // ---------- shared helpers ----------
 
     private int dp(int v) {
@@ -472,8 +473,15 @@ public class MainActivity extends Activity implements LudoView.TokenTapListener 
         int to = game.positionsOf(cur)[token];
         final List<int[]> captures = new java.util.ArrayList<>(game.lastCaptures);
         board.animateMove(cur, token, from, to, () -> {
-            for (int[] cap : captures)
-                board.addCaptureEffect(cap[0], cap[1], cap[2]);
+            for (int[] cap : captures) {
+                // cap = {col, row, colorOfCapturedPlayer, tokenIndex}
+                int capturedColor = cap[2];
+                int capturedSlot = 0;
+                for (int s = 0; s < colors.length; s++)
+                    if (colors[s] == capturedColor) { capturedSlot = s; break; }
+                board.animateCaptureReturn(capturedSlot, cap[3],
+                        cap[0], cap[1], capturedColor);
+            }
             if (game.isFinished()) showWinner("ludo");
             else {
                 boolean extraTurn = game.getCurrent() == cur;
